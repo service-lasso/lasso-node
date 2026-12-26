@@ -1,0 +1,42 @@
+name: Explicit link-free Node24 candidate
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop]
+permissions:
+  contents: read
+jobs:
+  linux-node24:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TARGET_PLATFORM: linux
+      NODE_VERSION: v24.15.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: service-lasso/service-lasso
+          ref: 3f0a21ff2256f88c534081d102c259e1cf5163ef
+          path: qualification-core
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Retain normal package verification
+        run: npm test
+      - name: Build explicit variant without changing normal artifact
+        run: npm run test:rust
+      - name: Prove unmodified Core parser and offline cache fixture
+        env:
+          NODE15_NATIVE_TARGET: ${{ runner.temp }}/node15-native-target
+        run: python3 -B scripts/native-core-probe.py qualification-core output/rust-variant-pins.json "$NODE15_NATIVE_TARGET"
+      - name: Retain bounded native diagnostics
+        if: always()
+        run: python3 -c 'from pathlib import Path; p=Path("output/native-core.log"); print(p.read_text()[-65536:] if p.exists() else "native probe not reached")'

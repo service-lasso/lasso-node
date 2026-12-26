@@ -8,7 +8,8 @@ Active Development specification for lasso-node #15 and Core #2267.
   `lasso-node-v24.15.0-linux-rust.tar.gz`. No other host/version is qualified.
 - RF2: Reuse the existing official checksum-verified package input. Build a fresh
   independent payload using ordinary files/directories only. Preserve provenance;
-  record the variant and retained wrappers. Bound entries/bytes and reject unknown
+  record the variant and retained wrappers. Use USTAR file/directory headers with
+  numeric ownership; do not emit GNU long-name or PAX metadata records. Bound entries/bytes and reject unknown
   links, escaping/absolute/unexpected link targets, special files and duplicate
   portable names. Never write a symbolic or hard link in the variant payload.
 - RF3: Replace only bin/npm, bin/npx and bin/corepack when each exact upstream
@@ -30,3 +31,19 @@ Active Development specification for lasso-node #15 and Core #2267.
   gates/eligible merge and postmerge issue/worktree closure. No release,
   promotion, publication, default selector transition or live migration is
   authorized. Published-variant and multi-host acceptance remain separate gates.
+
+Local qualification checkpoint: all 17 unit cases pass on Node22.23.2, and the
+normal Linux package passes the existing filesystem/crypto/HTTP verification with
+its original three portable links. The USTAR variant passes the unmodified Core
+3f0a21ff raw archive parser, actual Node twice, npm/npx/corepack version checks,
+relocated path-with-spaces cwd preservation, offline cache reuse and tamper
+refusal. The normal linked archive still fails that same parser. Both archive
+hashes are fenced before/after the native invocation. Default manifest and normal
+artifact remain byte-identical through variant construction.
+
+Retained failed attempts distinguish a missing copied reference fixture, GNU
+long-name metadata rejected by the unchanged parser, and a withdrawn exploratory
+receipt whose normal artifact was regenerated concurrently by baseline checking.
+The final sequential run includes post-invocation identity fences and passes.
+These are local source/parser and seeded-cache proofs, not cold network
+acquisition, publication or multi-host acceptance.

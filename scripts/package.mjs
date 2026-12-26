@@ -157,7 +157,8 @@ async function compressPackage(packageRoot, outputPath, archiveType) {
   return outputPath;
 }
 
-export async function packageNode(platform = targetPlatform, version = nodeVersion) {
+export async function packageNode(platform = targetPlatform, version = nodeVersion, buildProfile = "normal") {
+  if (!["normal", "rust-input"].includes(buildProfile)) throw new Error("Unsupported package build profile");
   const target = targets[platform];
   if (!target) {
     throw new Error(`Unsupported target platform: ${platform}`);
@@ -171,12 +172,12 @@ export async function packageNode(platform = targetPlatform, version = nodeVersi
   const upstreamAsset = `${upstreamRootName}.${target.upstreamExt}`;
   const upstreamUrl = `https://nodejs.org/dist/${version}/${upstreamAsset}`;
   const vendorRoot = path.join(repoRoot, "vendor", version, platform);
-  const outputRoot = path.join(repoRoot, "output", "package", version, platform);
+  const outputRoot = path.join(repoRoot, "output", buildProfile === "normal" ? "package" : "rust-input", version, platform);
   const extractRoot = path.join(outputRoot, "extract");
   const packageRoot = path.join(outputRoot, "payload");
   const upstreamArchive = path.join(vendorRoot, upstreamAsset);
   const assetName = versionedAssetName(version, platform, target.archiveType);
-  const outputPath = path.join(repoRoot, "dist", assetName);
+  const outputPath = buildProfile === "normal" ? path.join(repoRoot, "dist", assetName) : path.join(outputRoot, assetName);
 
   await mkdir(vendorRoot, { recursive: true });
   await rm(outputRoot, { recursive: true, force: true });

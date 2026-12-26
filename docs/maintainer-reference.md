@@ -93,3 +93,27 @@ Before extraction the packager validates fresh and cached upstream bytes against
 ## Development candidate publication
 
 After owner authorization for the exact qualified candidate, dispatch `release-development.yml` on `develop` with `candidate_sha` equal to the full current develop SHA. The workflow verifies all nine packages again before its `development-candidate` environment publication job. It publishes `yyyy.m.d-sevenSHA` as a prerelease, leaves latest unchanged, rejects existing tags, and downloads the published assets to verify their checksums. The environment must have the owner-required protection configured before dispatch; agents do not configure or bypass approval.
+
+## Explicit link-free Linux Node24 candidate
+
+`npm run package:rust` builds `lasso-node-v24.15.0-linux-rust.tar.gz` from the
+same checksum-verified official input. This is a separate Linux x64 Node24
+candidate; the normal package, default service manifest and published pins remain
+unchanged. Only the exact npm/npx/corepack links become regular executable wrappers
+using the bundled Node. The wrappers retain caller cwd and arguments, including
+when PATH is empty. Other links and special members refuse packaging.
+
+`npm run test:rust` records candidate pins and verifies that constructing the
+variant leaves the normal archive and service manifest unchanged. Then run
+`python3 -B scripts/native-core-probe.py CORE_CHECKOUT output/rust-variant-pins.json ISOLATED_TARGET`
+to test the exact pinned Core archive parser, actual node/npm/npx/corepack probes,
+working-directory preservation, and offline cache reuse/tamper refusal. The helper
+copies immutable Core source into a temporary directory and appends only a
+qualification test; it changes no Catalog extraction rule. The normal archive's
+links must still be refused by that same parser.
+
+This proves cold local archive parsing and a separately seeded offline cache
+fixture. It does not prove cold GitHub acquisition of the unpublished variant.
+Publication, release, promotion, default selection, other Node versions and other
+hosts require separate authority and acceptance. SPEC-015 / issue #15 tracks this
+bounded source delivery under Core #2267.
